@@ -4,11 +4,11 @@ namespace Dbarone.Net.Parquet.Common;
 /// A generic tree node class.
 /// </summary>
 /// <typeparam name="T">The node type.</typeparam>
-public class Node<T>
+public class Node<T> : INode<T>
 {
   public T Value { get; }
-  public List<Node<T>> Children { get; } = new();
-  public Node<T>? Parent { get; private set; }
+  public List<INode<T>> Children { get; } = new();
+  public INode<T>? Parent { get; set; }
 
   /// <summary>
   /// Creates a new node.
@@ -36,7 +36,7 @@ public class Node<T>
   /// </summary>
   /// <param name="node">The descendant node.</param>
   /// <returns>Returns true if the current node is an ancestor of the specified node.</returns>
-  public bool IsAncestorOf(Node<T> node)
+  public bool IsAncestorOf(INode<T> node)
   {
     if (node == null)
       return false;
@@ -44,7 +44,7 @@ public class Node<T>
     var current = node.Parent;
     while (current != null)
     {
-      if (current == this)
+      if (current.Equals(this))
         return true;
       current = current.Parent;
     }
@@ -64,7 +64,7 @@ public class Node<T>
     get
     {
       int depth = 0;
-      var current = this;
+      INode<T> current = this;
       while (current.Parent != null)
       {
         depth++;
@@ -95,7 +95,7 @@ public class Node<T>
   /// Adds a child to the current node.
   /// </summary>
   /// <param name="child">The child to add.</param>
-  public Node<T> AddChild(T child)
+  public INode<T> AddChild(T child)
   {
     var childNode = new Node<T>(child);
     AddChild(childNode);
@@ -106,7 +106,7 @@ public class Node<T>
   /// Adds a child node to the current node.
   /// </summary>
   /// <param name="child">The child node to add.</param>
-  public Node<T> AddChild(Node<T> childNode)
+  public INode<T> AddChild(INode<T> childNode)
   {
     Children.Add(childNode);
     childNode.Parent = this;
@@ -117,7 +117,7 @@ public class Node<T>
   /// Removes a child node from the current node.
   /// </summary>
   /// <param name="child"></param>
-  public void RemoveChild(Node<T> child)
+  public void RemoveChild(INode<T> child)
   {
     if (Children.Remove(child))
     {
@@ -134,7 +134,7 @@ public class Node<T>
   /// <param name="childrenSelector">The child selector function.</param>
   /// <param name="visitor">The visit function.</param>
   /// <returns>Returns the accumulator.</returns>
-  public NodeTraverseAccumulator<TAcc> DepthFirstTraverse<TAcc>(NodeTraverseAccumulator<TAcc> acc, Func<Node<T>, IEnumerable<Node<T>>> childrenSelector, Func<Node<T>, NodeTraverseAccumulator<TAcc>, NodeTraverseAccumulator<TAcc>> visitor)
+  public NodeTraverseAccumulator<TAcc> DepthFirstTraverse<TAcc>(NodeTraverseAccumulator<TAcc> acc, Func<INode<T>, IEnumerable<INode<T>>> childrenSelector, Func<INode<T>, NodeTraverseAccumulator<TAcc>, NodeTraverseAccumulator<TAcc>> visitor)
   {
     var start = this;
 
@@ -156,7 +156,7 @@ public class Node<T>
   /// Performs depth-first traversal of tree, outputting each node to a list.
   /// </summary>
   /// <returns></returns>
-  public List<Node<T>> ToList()
+  public List<INode<T>> ToList()
   {
     return Find((node) => true);
   }
@@ -170,9 +170,9 @@ public class Node<T>
   /// <param name="childrenSelector">The child selector function.</param>
   /// <param name="visitor">The visit function.</param>
   /// <returns>Returns the accumulator.</returns>
-  public NodeTraverseAccumulator<TAcc> BreadthFirstTraverse<TAcc>(Node<T> start, NodeTraverseAccumulator<TAcc> acc, Func<Node<T>, IEnumerable<Node<T>>> childrenSelector, Func<Node<T>, NodeTraverseAccumulator<TAcc>, NodeTraverseAccumulator<TAcc>> visitor)
+  public NodeTraverseAccumulator<TAcc> BreadthFirstTraverse<TAcc>(INode<T> start, NodeTraverseAccumulator<TAcc> acc, Func<INode<T>, IEnumerable<INode<T>>> childrenSelector, Func<INode<T>, NodeTraverseAccumulator<TAcc>, NodeTraverseAccumulator<TAcc>> visitor)
   {
-    var queue = new Queue<Node<T>>();
+    var queue = new Queue<INode<T>>();
     queue.Enqueue(start);
 
     while (queue.Count > 0)
@@ -197,8 +197,8 @@ public class Node<T>
   {
     var root = this.GetRoot();
     NodeTraverseAccumulator<int?> result = new NodeTraverseAccumulator<int?>(false, null);
-    Func<Node<T>, IEnumerable<Node<T>>> childSelector = (n) => n.Children;
-    Func<Node<T>, NodeTraverseAccumulator<int?>, NodeTraverseAccumulator<int?>> visitor = (node, acc) =>
+    Func<INode<T>, IEnumerable<INode<T>>> childSelector = (n) => n.Children;
+    Func<INode<T>, NodeTraverseAccumulator<int?>, NodeTraverseAccumulator<int?>> visitor = (node, acc) =>
     {
       int index = 0;
       bool cancel = false;
@@ -230,7 +230,7 @@ public class Node<T>
   /// <typeparam name="U">The node type to convert to.</typeparam>
   /// <param name="converter">The convert class to be used.</param>
   /// <returns>Returns a corresponding node of type U.</returns>
-  public Node<U> ConvertTo<U>(Func<Node<T>, Node<U>> converter)
+  public INode<U> ConvertTo<U>(Func<INode<T>, INode<U>> converter)
   {
     return converter(this);
   }
@@ -242,14 +242,14 @@ public class Node<T>
   /// <param name="prunePath">If set to true, the path is pruned / modified to return a path representing the logical data path. Otherwise, the actual Parquet schema path is returned.</param>
   /// <returns>Returns a List of SchemaNode elements representing the path.</returns>
   /// <exception cref="InvalidOperationException">Throws exception if the current node is not a descendent of the ancestor.</exception>
-  public List<Node<T>> GetPathFromAncestor(Node<T> ancestor)
+  public List<INode<T>> GetPathFromAncestor(INode<T> ancestor)
   {
-    var path = new List<Node<T>>();
+    var path = new List<INode<T>>();
     if (Find(ancestor, this, path))
       return path;
     throw new InvalidOperationException("Current node not under ancestor.");
 
-    bool Find(Node<T> node, Node<T> target, List<Node<T>> acc)
+    bool Find(INode<T> node, INode<T> target, List<INode<T>> acc)
     {
       acc.Add(node);
       if (node == target)
@@ -271,7 +271,7 @@ public class Node<T>
   /// </summary>
   /// <param name="predicate">Predicate to filter children.</param>
   /// <returns>Returns a new Node object with filtered children.</returns>
-  public Node<T> Filter(Func<Node<T>, bool> predicate)
+  public INode<T> Filter(Func<INode<T>, bool> predicate)
   {
     Node<T> node = new Node<T>(this.Value);
     foreach (var child in node.Children.Where(c => predicate(c)))
@@ -288,11 +288,11 @@ public class Node<T>
   /// </summary>
   /// <param name="predicate">The predicate to select nodes.</param>
   /// <returns>Returns a list of nodes.</returns>
-  public List<Node<T>> Find(Func<Node<T>, bool> predicate)
+  public List<INode<T>> Find(Func<INode<T>, bool> predicate)
   {
-    NodeTraverseAccumulator<List<Node<T>>> result = new NodeTraverseAccumulator<List<Node<T>>>(false, new List<Node<T>>());
-    Func<Node<T>, IEnumerable<Node<T>>> childSelector = (n) => n.Children;
-    Func<Node<T>, NodeTraverseAccumulator<List<Node<T>>>, NodeTraverseAccumulator<List<Node<T>>>> visitor = (node, acc) =>
+    NodeTraverseAccumulator<List<INode<T>>> result = new NodeTraverseAccumulator<List<INode<T>>>(false, new List<INode<T>>());
+    Func<INode<T>, IEnumerable<INode<T>>> childSelector = (n) => n.Children;
+    Func<INode<T>, NodeTraverseAccumulator<List<INode<T>>>, NodeTraverseAccumulator<List<INode<T>>>> visitor = (node, acc) =>
     {
       if (predicate(node))
       {
@@ -308,7 +308,7 @@ public class Node<T>
   /// Gets the leaf nodes from current node using a depth-first traverse.
   /// </summary>
   /// <returns>Returns a list of leaf nodes from the current node.</returns>
-  public List<Node<T>> GetLeafNodes()
+  public List<INode<T>> GetLeafNodes()
   {
     return Find((n) => n.IsLeaf);
   }
@@ -317,9 +317,9 @@ public class Node<T>
   /// Gets the root node.
   /// </summary>
   /// <returns>Returns the root node.</returns>
-  public Node<T> GetRoot()
+  public INode<T> GetRoot()
   {
-    Node<T> node = this;
+    INode<T> node = this;
     while (node.Parent is not null)
     {
       node = node.Parent;
@@ -334,14 +334,30 @@ public class Node<T>
   /// </summary>
   /// <typeparam name="TVal"></typeparam>
   /// <param name="valueTransformation"></param>
-  public Dictionary<Node<T>, TVal> ToDictionary<TVal>(Func<Node<T>, bool> predicate, Func<Node<T>, TVal> valueTransformation)
+  public Dictionary<INode<T>, TVal> ToDictionary<TVal>(Func<INode<T>, bool> predicate, Func<INode<T>, TVal> valueTransformation)
   {
     var list = Find(predicate);
-    Dictionary<Node<T>, TVal> results = new Dictionary<Node<T>, TVal>();
+    Dictionary<INode<T>, TVal> results = new Dictionary<INode<T>, TVal>();
     foreach (var item in list)
     {
       results[item] = valueTransformation(item);
     }
     return results;
+  }
+
+  public bool Equals(T? other)
+  {
+    if (this is null)
+    {
+      return false;
+    }
+    else if (other is null)
+    {
+      return false;
+    }
+    else
+    {
+      return this.Value!.Equals(other);
+    }
   }
 }

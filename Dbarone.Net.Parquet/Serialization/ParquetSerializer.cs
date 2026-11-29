@@ -92,13 +92,13 @@ public class ParquetSerializer
     return model;
   }
 
-  private Dictionary<Node<SchemaElement>, ColumnBuffer> AssembleRowGroup(IBuffer buffer, Node<SchemaElement> root, List<ColumnChunk> chunks)
+  private Dictionary<INode<SchemaElement>, ColumnBuffer> AssembleRowGroup(IBuffer buffer, INode<SchemaElement> root, List<ColumnChunk> chunks)
   {
     // Get leaf nodes
     var leaves = root.GetLeafNodes();
 
     // Get data for each leaf column
-    Dictionary<Node<SchemaElement>, ColumnBuffer> results = new Dictionary<Node<SchemaElement>, ColumnBuffer>();
+    Dictionary<INode<SchemaElement>, ColumnBuffer> results = new Dictionary<INode<SchemaElement>, ColumnBuffer>();
     IChunkSerializer ser = new ChunkSerializer(buffer, ThriftMetaDataSerialiser);
     foreach (var leaf in leaves)
     {

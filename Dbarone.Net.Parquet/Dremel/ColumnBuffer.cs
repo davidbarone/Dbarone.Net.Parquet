@@ -11,12 +11,12 @@ using Dbarone.Net.Parquet.Extensions;
 /// </summary>
 public sealed class ColumnBuffer
 {
-  public Node<SchemaElement> ColumnSchema { get; }
+  public INode<SchemaElement> ColumnSchema { get; }
   public List<object?> Values { get; } = new();
   public List<int> DefinitionLevels { get; } = new();
   public List<int> RepetitionLevels { get; } = new();
 
-  public ColumnBuffer(Node<SchemaElement> schema)
+  public ColumnBuffer(INode<SchemaElement> schema)
   {
     ColumnSchema = schema;
   }
@@ -47,7 +47,7 @@ public sealed class ColumnBuffer
   /// <param name="repetitionLevels"></param>
   /// <param name="definitionLevels"></param>
   /// <exception cref="Exception"></exception>
-  internal ColumnBuffer(Node<SchemaElement> schema, object?[] values, int[] repetitionLevels, int[] definitionLevels)
+  internal ColumnBuffer(INode<SchemaElement> schema, object?[] values, int[] repetitionLevels, int[] definitionLevels)
   {
     if (values is null)
     {

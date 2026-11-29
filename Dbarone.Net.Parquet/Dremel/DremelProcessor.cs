@@ -15,7 +15,7 @@ using Dbarone.Net.Parquet.Extensions;
 public class DremelProcessor : IDremelProcessor
 {
   #region Shred Public Methods
-  public Dictionary<Node<SchemaElement>, ColumnBuffer> Shred(Node<SchemaElement> root, IEnumerable<IDictionary<string, object?>> rows)
+  public Dictionary<INode<SchemaElement>, ColumnBuffer> Shred(INode<SchemaElement> root, IEnumerable<IDictionary<string, object?>> rows)
   {
     var leafColumns = root.GetLeafNodes();
     var buffers = leafColumns.ToDictionary(c => c, c => new ColumnBuffer(c));
@@ -36,9 +36,9 @@ public class DremelProcessor : IDremelProcessor
   #region Shred Private Methods
 
   private static void ShredMessage(
-          Node<SchemaElement> node,
+          INode<SchemaElement> node,
           IDictionary<string, object?> message,
-          Dictionary<Node<SchemaElement>, ColumnBuffer> buffers,
+          Dictionary<INode<SchemaElement>, ColumnBuffer> buffers,
           int defLevel,
           int repLevel)
   {
@@ -111,8 +111,8 @@ public class DremelProcessor : IDremelProcessor
   }
 
   private static void EmitNullsForStruct(
-          Node<SchemaElement> structNode,
-          Dictionary<Node<SchemaElement>, ColumnBuffer> buffers,
+          INode<SchemaElement> structNode,
+          Dictionary<INode<SchemaElement>, ColumnBuffer> buffers,
           int defLevel,
           int repLevel)
   {
@@ -133,7 +133,7 @@ public class DremelProcessor : IDremelProcessor
   /// <param name="buffers">The buffers containing the leaf physical data.</param>
   /// <returns>The separate physical leaf datasets are assembled into a single logical dataset.</returns>
   public IList<IDictionary<string, object?>> Assemble(
-      Dictionary<Node<SchemaElement>, ColumnBuffer> buffers)
+      Dictionary<INode<SchemaElement>, ColumnBuffer> buffers)
   {
     // Get all the leaf columns in schema, and create
     // a cursor object for each
@@ -178,8 +178,8 @@ public class DremelProcessor : IDremelProcessor
   /// <param name="cursors">Object containing all the leaf cursors.</param>
   /// <returns>Returns 1 row of the final logical data model.</returns>
   private static IDictionary<string, object?> AssembleSingleRow(
-      Dictionary<Node<SchemaElement>, ColumnCursor> cursors,
-      Dictionary<Node<SchemaElement>, List<Node<LogicalSchemaElement>>> logicalPaths
+      Dictionary<INode<SchemaElement>, ColumnCursor> cursors,
+      Dictionary<INode<SchemaElement>, List<INode<LogicalSchemaElement>>> logicalPaths
       )
   {
     // intialise the root object for the row. This is a dictionary.
@@ -293,7 +293,7 @@ public class DremelProcessor : IDremelProcessor
   /// <param name="defs">The definition levels for the single root row.</param>
   /// <param name="reps">The repetition levels for the single roow row.</param>
   private static void PlaceColumnValues(
-          List<Node<LogicalSchemaElement>> logicalPath,
+          List<INode<LogicalSchemaElement>> logicalPath,
           IDictionary<string, object?> row,
           IList<object?> values,
           IList<int> defs,

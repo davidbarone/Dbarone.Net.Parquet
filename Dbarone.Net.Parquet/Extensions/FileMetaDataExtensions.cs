@@ -182,7 +182,7 @@ public static class FileMetaDataExtensions
   /// <param name="logicalSchemaElement"></param>
   /// <param name="dl"></param>
   /// <returns></returns>
-  public static GroupNullability GetGroupNullabilityForRow(this Node<LogicalSchemaElement> node, int dl)
+  public static GroupNullability GetGroupNullabilityForRow(this INode<LogicalSchemaElement> node, int dl)
   {
     var mdl = node.MaxDefinitionLevel();
     if (node.Value.DremelKind.HasFlag(DremelKind.Optional) && dl <= mdl - node.Value.MaxDefinitionLevelIncr)
@@ -205,7 +205,7 @@ public static class FileMetaDataExtensions
   /// </summary>
   /// <param name="schemaElement"></param>
   /// <returns></returns>
-  public static int MaxDefinitionLevel(this Node<LogicalSchemaElement> logicalSchemaElement)
+  public static int MaxDefinitionLevel(this INode<LogicalSchemaElement> logicalSchemaElement)
   {
     if (logicalSchemaElement.IsRoot)
     {
@@ -217,7 +217,7 @@ public static class FileMetaDataExtensions
     }
   }
 
-  public static int MaxRepetitionLevel(this Node<LogicalSchemaElement> logicalSchemaElement)
+  public static int MaxRepetitionLevel(this INode<LogicalSchemaElement> logicalSchemaElement)
   {
     if (logicalSchemaElement.IsRoot)
     {
@@ -238,7 +238,7 @@ public static class FileMetaDataExtensions
   /// </summary>
   /// <param name="schema">Flattened Parquet schema</param>
   /// <returns>Returns a node tree.</returns>
-  public static Node<SchemaElement> ToNode(this List<SchemaElement> schema)
+  public static INode<SchemaElement> ToNode(this List<SchemaElement> schema)
   {
     // nested function to process elements
     Node<SchemaElement> ProcessThriftSchema(List<SchemaElement> thriftSchema, Node<SchemaElement>? parent = null, int currentThriftIndex = 0)
@@ -281,7 +281,7 @@ public static class FileMetaDataExtensions
   /// </summary>
   /// <param name="schemaElement"></param>
   /// <returns></returns>
-  public static int MaxDefinitionLevel(this Node<SchemaElement> schemaElement)
+  public static int MaxDefinitionLevel(this INode<SchemaElement> schemaElement)
   {
     if (schemaElement.IsRoot)
     {
@@ -293,7 +293,7 @@ public static class FileMetaDataExtensions
     }
   }
 
-  public static int MaxRepetitionLevel(this Node<SchemaElement> schemaElement)
+  public static int MaxRepetitionLevel(this INode<SchemaElement> schemaElement)
   {
     if (schemaElement.IsRoot)
     {
@@ -334,7 +334,7 @@ public static class FileMetaDataExtensions
       throw new Exception($"Unable to determine SchemaElementGroupType for {element.Name}.");
     }
   }
-  public static Node<LogicalSchemaElement> ToLogicalSchemaElementNode(this Node<SchemaElement> schemaElementNode)
+  public static INode<LogicalSchemaElement> ToLogicalSchemaElementNode(this INode<SchemaElement> schemaElementNode)
   {
     return schemaElementNode.ConvertTo(LogicalSchemaElementConverter.Convert);
   }

@@ -108,7 +108,7 @@ public class DremelTests
     public void TestDremel2()
     {
         // Example Dremel-style schema
-        Node<LogicalSchemaElement> root = ((Node<LogicalSchemaElement>)new LogicalSchemaElement("doc", DremelKind.Required))
+        INode<LogicalSchemaElement> root = ((Node<LogicalSchemaElement>)new LogicalSchemaElement("doc", DremelKind.Required))
             .AddChild(
                 ((Node<LogicalSchemaElement>)new LogicalSchemaElement("links", DremelKind.Repeated))
                     .AddChild(new LogicalSchemaElement("url", DremelKind.Optional))

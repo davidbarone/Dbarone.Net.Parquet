@@ -34,7 +34,7 @@ public class ChunkSerializer : IChunkSerializer
   /// Pages can be in any order within a chunk.
   /// </summary>
   /// <returns></returns>
-  public ColumnBuffer GetData(Node<SchemaElement> node, ColumnChunk chunk)
+  public ColumnBuffer GetData(INode<SchemaElement> node, ColumnChunk chunk)
   {
     // Does chunk contain a dictionary page? (a column chunk can have 0/1 dictionary pages)
     // We define the presence of a ditionary page if Metadata.DictionaryPageOffset is set.
@@ -92,7 +92,7 @@ public class ChunkSerializer : IChunkSerializer
     return ph;
   }
 
-  private object[] GetDictionaryPage(Node<SchemaElement> node, ColumnChunk chunk)
+  private object[] GetDictionaryPage(INode<SchemaElement> node, ColumnChunk chunk)
   {
     // Get header
     if (chunk.Metadata.DictionaryPageOffset.HasValue)
@@ -131,7 +131,7 @@ public class ChunkSerializer : IChunkSerializer
     }
   }
 
-  private (object[] Values, int[] RepetitionLevels, int[] DefinitionLevels) GetDataPage(Node<SchemaElement> node, ColumnChunk chunk)
+  private (object[] Values, int[] RepetitionLevels, int[] DefinitionLevels) GetDataPage(INode<SchemaElement> node, ColumnChunk chunk)
   {
     var offset = chunk.Metadata.DataPageOffset;
     this.Buffer.Position = offset;
@@ -181,7 +181,7 @@ public class ChunkSerializer : IChunkSerializer
     return (data, repetitionLevels, definitionLevels);
   }
 
-  private int[] GetDefinitionLevels(Node<SchemaElement> node, PageHeader pageHeader)
+  private int[] GetDefinitionLevels(INode<SchemaElement> node, PageHeader pageHeader)
   {
     // Check / get Repetition Levels
     var mdl = node.MaxDefinitionLevel();
@@ -203,7 +203,7 @@ public class ChunkSerializer : IChunkSerializer
     }
   }
 
-  private int[]? GetRepetitionLevels(Node<SchemaElement> node, PageHeader pageHeader)
+  private int[]? GetRepetitionLevels(INode<SchemaElement> node, PageHeader pageHeader)
   {
     // Check / get Repetition Levels
     var mrl = node.MaxRepetitionLevel();

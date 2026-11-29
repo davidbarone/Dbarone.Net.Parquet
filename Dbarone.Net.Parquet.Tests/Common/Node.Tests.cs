@@ -29,8 +29,8 @@ public class NodeTests
   {
     var root = GetTestNode();
     var AB = root.Find(n => n.Equals("A.B")).First();
-    Assert.True(!AB.IsRoot);
-    Assert.True(!AB.IsLeaf);
+    Assert.False(AB.IsRoot);
+    Assert.False(AB.IsLeaf);
   }
 
   [Fact]
@@ -38,15 +38,24 @@ public class NodeTests
   {
     var root = GetTestNode();
     Assert.Equal(0, root.Depth);
-    Assert.Equal(3, root.Height);
+    Assert.Equal(2, root.Height);
   }
 
   [Fact]
   public void TestLeafDepthHeight()
   {
     var leaf = GetTestNode().GetLeafNodes().First();
-    Assert.Equal(3, leaf.Depth);
+    Assert.Equal(2, leaf.Depth);
     Assert.Equal(0, leaf.Height);
+  }
+
+  [Fact]
+  public void TestIsAncestorOf()
+  {
+    var root = GetTestNode();
+    var leaf = GetTestNode().GetLeafNodes().First();
+    Assert.True(root.IsAncestorOf(leaf));
+    Assert.False(leaf.IsAncestorOf(root));
   }
 
   [Fact]

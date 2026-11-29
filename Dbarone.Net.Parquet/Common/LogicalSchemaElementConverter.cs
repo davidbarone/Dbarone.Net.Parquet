@@ -1,8 +1,8 @@
-namespace Dbarone.Net.Parquet.Dremel;
+namespace Dbarone.Net.Parquet.Common;
 
 using Dbarone.Net.Parquet.Thrift;
-using Dbarone.Net.Parquet.Common;
 using Dbarone.Net.Parquet.Extensions;
+using Dbarone.Net.Parquet.Dremel;
 
 /// <summary>
 /// Represents a logical path from root to leaf node used by Dremel shredding / assembly.
@@ -53,12 +53,12 @@ using Dbarone.Net.Parquet.Extensions;
 /// </summary>
 public class LogicalSchemaElementConverter : INodeConverter<SchemaElement, LogicalSchemaElement>
 {
-  public static Node<SchemaElement> Convert(Node<LogicalSchemaElement> node)
+  public static INode<SchemaElement> Convert(INode<LogicalSchemaElement> node)
   {
     throw new NotImplementedException();
   }
 
-  public static Node<LogicalSchemaElement> Convert(Node<SchemaElement> node)
+  public static INode<LogicalSchemaElement> Convert(INode<SchemaElement> node)
   {
     SchemaElement element = node.Value;
 
@@ -103,7 +103,7 @@ public class LogicalSchemaElementConverter : INodeConverter<SchemaElement, Logic
   /// </summary>
   /// <param name="element">The SchemaElement to convert.</param>
   /// <returns>Returns a LogicalSchemaElement</returns>
-  private static Node<LogicalSchemaElement> ConvertList(Node<SchemaElement> node)
+  private static INode<LogicalSchemaElement> ConvertList(INode<SchemaElement> node)
   {
     var listNode = node;
     var repeatedNode = node.Children.First();
@@ -130,12 +130,12 @@ public class LogicalSchemaElementConverter : INodeConverter<SchemaElement, Logic
     return new Node<LogicalSchemaElement>(newList);
   }
 
-  private static Node<LogicalSchemaElement> ConvertMap(Node<SchemaElement> node)
+  private static INode<LogicalSchemaElement> ConvertMap(INode<SchemaElement> node)
   {
     throw new NotImplementedException();
   }
 
-  private static Node<LogicalSchemaElement> ConvertStruct(Node<SchemaElement> node)
+  private static INode<LogicalSchemaElement> ConvertStruct(INode<SchemaElement> node)
   {
     // Struct element
     var element = node.Value;
@@ -164,7 +164,7 @@ public class LogicalSchemaElementConverter : INodeConverter<SchemaElement, Logic
     return structNode;
   }
 
-  private static Node<LogicalSchemaElement> ConvertPrimitive(Node<SchemaElement> node)
+  private static INode<LogicalSchemaElement> ConvertPrimitive(INode<SchemaElement> node)
   {
     var element = node.Value;
     DremelKind kind = DremelKind.None;

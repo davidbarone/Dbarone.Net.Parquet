@@ -9,5 +9,5 @@ public class ParquetResult
 {
   public FileMetaData MetaData { get; set; } = default!;
   public Table Data { get; set; } = new Table();
-  public List<Dictionary<Node<SchemaElement>, ColumnBuffer>> RowGroupBuffers { get; set; } = new List<Dictionary<Node<SchemaElement>, ColumnBuffer>>();
+  public List<Dictionary<INode<SchemaElement>, ColumnBuffer>> RowGroupBuffers { get; set; } = new List<Dictionary<INode<SchemaElement>, ColumnBuffer>>();
 }
