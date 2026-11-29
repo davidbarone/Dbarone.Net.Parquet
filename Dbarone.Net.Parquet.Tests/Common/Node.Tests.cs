@@ -28,7 +28,7 @@ public class NodeTests
   public void TestParentChild()
   {
     var root = GetTestNode();
-    var AB = root.Find(n => n.Equals("A.B")).First();
+    var AB = root.Find(n => n.Value.Equals("A.B")).First();
     Assert.False(AB.IsRoot);
     Assert.False(AB.IsLeaf);
   }
