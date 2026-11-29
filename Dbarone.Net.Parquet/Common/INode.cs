@@ -3,7 +3,7 @@ namespace Dbarone.Net.Parquet.Common;
 /// <summary>
 /// Defines interface for a standard tree structure with nodes.
 /// </summary>
-public interface INode<T> : IEquatable<T>
+public interface INode<T> : IEquatable<INode<T>>
 {
   /// <summary>
   /// The node value.

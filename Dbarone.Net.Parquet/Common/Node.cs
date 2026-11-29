@@ -345,7 +345,7 @@ public class Node<T> : INode<T>
     return results;
   }
 
-  public bool Equals(T? other)
+  public bool Equals(INode<T>? other)
   {
     if (this is null)
     {
@@ -357,7 +357,12 @@ public class Node<T> : INode<T>
     }
     else
     {
-      return this.Value!.Equals(other);
+      return this.Value!.Equals(other.Value);
     }
+  }
+
+  public override int GetHashCode()
+  {
+    return this.Value!.GetHashCode();
   }
 }
