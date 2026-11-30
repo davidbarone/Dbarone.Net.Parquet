@@ -147,6 +147,10 @@ public class Node<T> : INode<T>
       foreach (var child in childrenSelector(start))
       {
         acc = child.DepthFirstTraverse(acc, childrenSelector, visitor);
+        if (acc.Cancel)
+        {
+          break;
+        }
       }
     }
     return acc;
@@ -200,9 +204,9 @@ public class Node<T> : INode<T>
     Func<INode<T>, IEnumerable<INode<T>>> childSelector = (n) => n.Children;
     Func<INode<T>, NodeTraverseAccumulator<int?>, NodeTraverseAccumulator<int?>> visitor = (node, acc) =>
     {
-      int index = 0;
+      int? index = acc.Accumulator;
       bool cancel = false;
-      if (node == this)
+      if (node.Equals(this))
       {
         cancel = true;
       }

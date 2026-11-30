@@ -67,4 +67,16 @@ public class NodeTests
     Assert.Null(node.Parent);
     Assert.Empty(node.Children);
   }
+
+  [Fact]
+  public void TestDepthFirstIndex()
+  {
+    var root = GetTestNode();
+    var firstLeaf = root.Find(n => n.Value == "A.A.A").First();
+
+    // First leaf should have leaf index == 0
+    var index = firstLeaf.GetDepthFirstIndex(true);
+
+    Assert.Equal(0, index);
+  }
 }
