@@ -79,4 +79,15 @@ public class NodeTests
 
     Assert.Equal(0, index);
   }
+
+  [Fact]
+  public void TestFilter()
+  {
+    var root = GetTestNode();
+    var aaaLeaf = root.Find(n => n.Value == "A.A.A").First();
+    var filtered = root.Filter(n => n.IsAncestorOf(aaaLeaf));
+    var a = 1;
+
+
+  }
 }

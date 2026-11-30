@@ -143,7 +143,13 @@ public class DremelProcessor : IDremelProcessor
     var logicalPaths = buffers.Keys
       .ToDictionary(
         k => k,
-        k => k.GetRoot().Filter(n => n.IsAncestorOf(k)).ConvertTo(LogicalSchemaElementConverter.Convert).ToList()
+        k =>
+        {
+          var root = k.GetRoot();
+          var filtered = root.Filter(n => n.IsAncestorOf(k));
+          var converted = filtered.ConvertTo(LogicalSchemaElementConverter.Convert);
+          return converted.ToList();
+        }
       );
 
     var root = buffers.First().Key.GetRoot();
