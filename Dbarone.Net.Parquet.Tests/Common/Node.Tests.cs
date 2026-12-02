@@ -5,6 +5,15 @@ using Dbarone.Net.Parquet.Common;
 
 public class NodeTests
 {
+  Node<string> GetSimpleTestNode()
+  {
+    Node<string> node = "A";
+    node
+      .AddChild("A.A")
+      .AddChild("A.B");
+    return node;
+  }
+
   Node<string> GetTestNode()
   {
     Node<string> node = "A";
@@ -85,9 +94,55 @@ public class NodeTests
   {
     var root = GetTestNode();
     var aaaLeaf = root.Find(n => n.Value == "A.A.A").First();
-    var filtered = root.Filter(n => n.IsAncestorOf(aaaLeaf));
-    var a = 1;
+    var filtered = root.Filter(n => n.IsAncestorOf(aaaLeaf, true));
+    var list = filtered.ToList();
+    Assert.Equal(3, list.Count());
+  }
 
+  [Fact]
+  public void TestSiblingIsNotAncestor()
+  {
+    var root = GetTestNode();
+    var aaaLeaf = root.Find(n => n.Value == "A.A.A").First();
+    var aabLeaf = root.Find(n => n.Value == "A.A.B").First();
 
+    // A.A.B is NOT ancestor of A.A.A
+    Assert.False(aabLeaf.IsAncestorOf(aaaLeaf));
+
+    // Clone the root, and do same test on the cloned tree
+    var clone = root.Clone();
+    aaaLeaf = clone.Find(n => n.Value == "A.A.A").First();
+    aabLeaf = clone.Find(n => n.Value == "A.A.B").First();
+
+    // A.A.B is NOT ancestor of A.A.A
+    Assert.False(aabLeaf.IsAncestorOf(aaaLeaf));
+  }
+
+  [Fact]
+  public void TestFilterWithClone()
+  {
+    var root = GetTestNode();
+    var aaaLeaf = root.Find(n => n.Value == "A.A.A").First();
+    var leafValue = aaaLeaf.Value;
+    var clone = root.Clone();
+    var cloneRoot = clone.GetRoot();
+    var cloneLeaf = cloneRoot.Find(n => n.Value.Equals(leafValue)).First();
+    var cloneFiltered = cloneRoot.Filter(n => n.IsAncestorOf(cloneLeaf, true));
+    var cloneList = cloneFiltered.ToList();
+
+    // A, A.A, A.A.A
+    Assert.Equal(3, cloneList.Count());
+  }
+
+  [Fact]
+  public void TestSimpleFilter()
+  {
+    var root = GetSimpleTestNode();
+    var aaLeaf = root.Find(n => n.Value == "A.A").First();
+    var filtered = root.Filter(n => n.IsAncestorOf(aaLeaf, true));
+    var filteredList = filtered.ToList();
+
+    // A, A.A
+    Assert.Equal(2, filteredList.Count());
   }
 }

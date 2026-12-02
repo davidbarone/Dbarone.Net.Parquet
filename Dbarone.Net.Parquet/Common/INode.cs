@@ -34,8 +34,9 @@ public interface INode<T> : IEquatable<INode<T>>
   /// Returns true if the current node is an ancestor of the provided node.
   /// </summary>
   /// <param name="node">The descendant node.</param>
+  /// <param name="includeSelf">If set to true, the specified node is considered an ancestor.</param>
   /// <returns>Returns true if the current node is an ancestor of the specified node.</returns>
-  bool IsAncestorOf(INode<T> node);
+  bool IsAncestorOf(INode<T> node, bool includeSelf = false);
 
   /// <summary>
   /// Number of edges from the root node to the given node.
@@ -115,7 +116,7 @@ public interface INode<T> : IEquatable<INode<T>>
   /// </summary>
   /// <param name="predicate">Predicate to filter children.</param>
   /// <returns>Returns a new Node object with filtered children.</returns>
-  INode<T> Filter(Func<INode<T>, bool> predicate);
+  INode<T>? Filter(Func<INode<T>, bool> predicate);
 
   /// <summary>
   /// Performs depth-first traversal of tree, outputting each node to a list.
@@ -123,6 +124,11 @@ public interface INode<T> : IEquatable<INode<T>>
   /// <returns></returns>
   List<INode<T>> ToList();
 
+  /// <summary>
+  /// Performs deep-clone of the current node.
+  /// </summary>
+  /// <returns>Returns a clone of the current node.</returns>
+  INode<T> Clone();
 
   /// <summary>
   /// Returns a flat list of nodes starting with current node, based on a predicate.

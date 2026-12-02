@@ -145,10 +145,20 @@ public class DremelProcessor : IDremelProcessor
         k => k,
         k =>
         {
-          var root = k.GetRoot();
-          var filtered = root.Filter(n => n.IsAncestorOf(k));
-          var converted = filtered.ConvertTo(LogicalSchemaElementConverter.Convert);
-          return converted.ToList();
+          var leafValue = k.Value;
+          var clone = k.GetRoot().Clone();
+          var root = clone.GetRoot();
+          var newLeaf = root.Find(n => n.Value.Equals(leafValue)).First();
+          var filtered = root.Filter(n => n.IsAncestorOf(newLeaf));
+          if (filtered is not null)
+          {
+            var converted = filtered.ConvertTo(LogicalSchemaElementConverter.Convert);
+            return converted.ToList();
+          }
+          else
+          {
+            return new List<INode<LogicalSchemaElement>>();
+          }
         }
       );
 

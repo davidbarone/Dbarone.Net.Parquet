@@ -36,11 +36,15 @@ public class Node<T> : INode<T>
   /// </summary>
   /// <param name="node">The descendant node.</param>
   /// <returns>Returns true if the current node is an ancestor of the specified node.</returns>
-  public bool IsAncestorOf(INode<T> node)
+  public bool IsAncestorOf(INode<T> node, bool includeSelf = false)
   {
     if (node == null)
       return false;
 
+    if (includeSelf && node.Equals(this))
+    {
+      return true;
+    }
     var current = node.Parent;
     while (current != null)
     {
@@ -275,16 +279,31 @@ public class Node<T> : INode<T>
   /// </summary>
   /// <param name="predicate">Predicate to filter children.</param>
   /// <returns>Returns a new Node object with filtered children.</returns>
-  public INode<T> Filter(Func<INode<T>, bool> predicate)
+  public INode<T>? Filter(Func<INode<T>, bool> predicate)
   {
-    Node<T> node = new Node<T>(this.Value);
-    foreach (var child in node.Children.Where(c => predicate(c)))
+    if (predicate(this))
     {
-      var filteredChild = child.Filter(predicate);
-      var childNode = new Node<T>(filteredChild.Value);
-      node.AddChild(childNode);
+      List<INode<T>> toDelete = new List<INode<T>>();
+      foreach (var child in this.Children)
+      {
+        var result = child.Filter(predicate);
+        if (result is null)
+        {
+          toDelete.Add(child);
+        }
+      }
+      // delete any children that are pruned/filtered
+      while (toDelete.Any())
+      {
+        this.RemoveChild(toDelete.First());
+        toDelete.RemoveAt(0);
+      }
+      return this;
     }
-    return node;
+    else
+    {
+      return null;
+    }
   }
 
   /// <summary>
@@ -329,6 +348,21 @@ public class Node<T> : INode<T>
       node = node.Parent;
     }
     return node;
+  }
+
+  /// <summary>
+  /// Performs deep-clone of the current node.
+  /// </summary>
+  /// <returns>Returns a clone of the current node.</returns>
+  public INode<T> Clone()
+  {
+    INode<T> clone = new Node<T>(this.Value);
+    foreach (var child in this.Children)
+    {
+      var clonedChild = child.Clone();
+      clone.AddChild(clonedChild);
+    }
+    return clone;
   }
 
   /// <summary>
