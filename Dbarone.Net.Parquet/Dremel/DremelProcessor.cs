@@ -139,7 +139,8 @@ public class DremelProcessor : IDremelProcessor
     // a cursor object for each
     var cursors = buffers.Keys.ToDictionary(b => b, b => new ColumnCursor(buffers[b]));
 
-    // create dictionary for each schema element, returning the corresponding logical schema path (used for dremel assembly) 
+    // create dictionary for each schema element, returning the corresponding logical schema path (used for dremel assembly)
+    // also remove the root node.
     var logicalPaths = buffers.Keys
       .ToDictionary(
         k => k,
@@ -149,11 +150,13 @@ public class DremelProcessor : IDremelProcessor
           var clone = k.GetRoot().Clone();
           var root = clone.GetRoot();
           var newLeaf = root.Find(n => n.Value.Equals(leafValue)).First();
-          var filtered = root.Filter(n => n.IsAncestorOf(newLeaf));
+          var filtered = root.Filter(n => n.IsAncestorOf(newLeaf, true));
           if (filtered is not null)
           {
             var converted = filtered.ConvertTo(LogicalSchemaElementConverter.Convert);
-            return converted.ToList();
+            var list = converted.ToList();
+            list.RemoveAt(0); // remove root
+            return list;
           }
           else
           {
