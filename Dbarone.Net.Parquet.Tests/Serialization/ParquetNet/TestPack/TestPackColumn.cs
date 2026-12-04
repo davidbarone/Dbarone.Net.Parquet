@@ -90,5 +90,5 @@ public class TestPackColumn
   public Type DataType { get; set; } = default!;
   public bool? Nullable { get; set; } = null;
   public Func<IEnumerable<object>> Generator { get; set; } = default!;
-  public Parquet.Thrift.Encoding Encoding { get; set; } = Thrift.Encoding.PLAIN;
+  public Thrift.Encoding Encoding { get; set; } = Thrift.Encoding.PLAIN;
 }

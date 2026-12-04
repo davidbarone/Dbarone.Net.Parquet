@@ -17,6 +17,7 @@ using Dbarone.Net.Parquet.Extensions;
 /// library (https://www.nuget.org/packages/Parquet.Net) as a
 // validation tool.
 /// </summary>
+[CollectionDefinition("Non-Parallel Collection", DisableParallelization = true)]
 public class ParquetSerializerTests
 {
   /// <summary>

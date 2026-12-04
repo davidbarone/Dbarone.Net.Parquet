@@ -267,13 +267,27 @@ public static class FileMetaDataExtensions
 
   private static int MaxDefinitionLevelIncr(this SchemaElement schemaElement)
   {
-    // In dremel specification, repeated fields are nullable AND repeated    
-    return schemaElement.RepetitionType == RepetitionType.REQUIRED ? 0 : 1;
+    // In dremel specification, repeated fields are nullable AND repeated
+    if (schemaElement.RepetitionType is null)
+    {
+      return 0;
+    }
+    else
+    {
+      return schemaElement.RepetitionType == RepetitionType.REQUIRED ? 0 : 1;
+    }
   }
 
   private static int MaxRepetitionLevelIncr(this SchemaElement schemaElement)
   {
-    return schemaElement.RepetitionType == RepetitionType.REPEATED ? 1 : 0;
+    if (schemaElement.RepetitionType is null)
+    {
+      return 0;
+    }
+    else
+    {
+      return schemaElement.RepetitionType == RepetitionType.REPEATED ? 1 : 0;
+    }
   }
 
   /// <summary>
