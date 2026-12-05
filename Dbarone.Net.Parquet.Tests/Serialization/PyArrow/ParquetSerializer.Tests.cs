@@ -111,9 +111,9 @@ public class ParquetSerializerTests
 
     List<Dictionary<string, object?>> expected = [
       new() { ["list_int32"] = new List<object?>{1,2} },
-      new() { ["list_int32"] = new List<object?>{null} },
+      new() { ["list_int32"] = new List<object?>{ DBNull.Value } }, // null element allowed
       new() { ["list_int32"] = new List<object?>{3,4} },
-      new() { ["list_int32"] = new List<object?>{} },
+      new() { ["list_int32"] = new List<object?>{} },               // empty list allowed
     ];
 
     Assert.Equal(expected, parquet.Data.ToDictionaryEnumerable(), new DictionaryComparer());
