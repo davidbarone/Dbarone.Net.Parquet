@@ -111,7 +111,7 @@ public class LogicalSchemaElementConverter : INodeConverter<SchemaElement, Logic
 
     // Dremel kind is aggregated from L1+L2
     DremelKind kind = DremelKind.None;
-    kind |= repeatedNode.Value.RepetitionType == RepetitionType.OPTIONAL ? DremelKind.Optional : DremelKind.None;
+    kind |= listNode.Value.RepetitionType == RepetitionType.OPTIONAL ? DremelKind.Optional : DremelKind.None;
     kind |= DremelKind.Emptyable;
     kind |= DremelKind.Repeated;
 
@@ -127,7 +127,7 @@ public class LogicalSchemaElementConverter : INodeConverter<SchemaElement, Logic
     var newElement = elementNode.ConvertTo(LogicalSchemaElementConverter.Convert);
     newNode.AddChild(newElement);
 
-    return new Node<LogicalSchemaElement>(newList);
+    return newNode;
   }
 
   private static INode<LogicalSchemaElement> ConvertMap(INode<SchemaElement> node)
