@@ -2,6 +2,8 @@ namespace Dbarone.Net.Parquet.Common.Tests;
 
 using System.Security.Cryptography.X509Certificates;
 using Dbarone.Net.Parquet.Common;
+using Dbarone.Net.Parquet.Dremel;
+using Dbarone.Net.Parquet.Thrift;
 
 public class NodeTests
 {
@@ -144,5 +146,29 @@ public class NodeTests
 
     // A, A.A
     Assert.Equal(2, filteredList.Count());
+  }
+
+  [Fact]
+  public void TestConverList()
+  {
+    // Create logical list
+    var listLogType = new LogicalType();
+    listLogType.LIST = new ListType();
+    LogicalSchemaElement log = new LogicalSchemaElement("mylist", DremelKind.Optional | DremelKind.Repeated, null, listLogType, SchemaElementGroupType.LIST);
+    INode<LogicalSchemaElement> listNode = new Node<LogicalSchemaElement>(log);
+
+    // Create element
+    Type phType = Type.INT32;
+    var el = new LogicalSchemaElement("element", DremelKind.Required, phType, null, SchemaElementGroupType.PRIMITIVE);
+    INode<LogicalSchemaElement> elNode = new Node<LogicalSchemaElement>(el);
+
+    listNode.AddChild(elNode);
+
+    // Convert to INode<SchemaElement>
+    var converted = listNode.ConvertTo<SchemaElement>(LogicalSchemaElementConverter.Convert);
+
+    // Converted should have 3 layers
+    var convertedList = converted.ToList();
+    Assert.Equal(3, convertedList.Count());
   }
 }

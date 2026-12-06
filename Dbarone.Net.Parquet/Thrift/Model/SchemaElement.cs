@@ -12,6 +12,18 @@ namespace Dbarone.Net.Parquet.Thrift;
 public class SchemaElement
 {
   /// <summary>
+  /// Creates a new SchemaElement object.
+  /// </summary>
+  /// <param name="name"></param>
+  public SchemaElement(string name, RepetitionType repetitionType, Type? type = null, LogicalType? logicalType = null)
+  {
+    this.Name = name;
+    this.RepetitionType = repetitionType;
+    this.Type = type;
+    this.LogicalType = logicalType;
+  }
+
+  /// <summary>
   /// Data type for this field. Not set if the current element is a non-leaf node
   /// </summary>
   [FieldId(1)]

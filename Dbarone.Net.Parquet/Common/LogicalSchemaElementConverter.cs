@@ -55,7 +55,73 @@ public class LogicalSchemaElementConverter : INodeConverter<SchemaElement, Logic
 {
   public static INode<SchemaElement> Convert(INode<LogicalSchemaElement> node)
   {
-    throw new NotImplementedException();
+    LogicalSchemaElement element = node.Value;
+    if (element.SchemaElementGroupType == SchemaElementGroupType.LIST)
+    {
+      return ConvertPrimitiveList(node);
+    }
+    else if (element.SchemaElementGroupType == SchemaElementGroupType.PRIMITIVE)
+    {
+      return ConvertPrimitiveLogical(node);
+    }
+    else
+    {
+      throw new Exception("whoops");
+    }
+  }
+
+  /// <summary>
+  /// Creates standard 3-part parquet schema for LIST
+  /// </summary>
+  /// <param name="node"></param>
+  /// <returns></returns>
+  private static INode<SchemaElement> ConvertPrimitiveList(INode<LogicalSchemaElement> node)
+  {
+    var element = node.Value;
+
+    // Outer LIST
+    RepetitionType outerOptional = element.DremelKind.HasFlag(DremelKind.Optional) ? RepetitionType.OPTIONAL : RepetitionType.REQUIRED;
+    string name = element.Name;
+    LogicalType lg = new LogicalType();
+    lg.LIST = new ListType();
+    SchemaElement outer = new SchemaElement(name, outerOptional, null, lg);
+    INode<SchemaElement> result = new Node<SchemaElement>(outer);
+
+    // Repeated group
+    SchemaElement repeated = new SchemaElement("list", RepetitionType.REPEATED, null, null);
+    INode<SchemaElement> repeatedNode = new Node<SchemaElement>(repeated);
+    result.AddChild(repeatedNode);
+
+    // Element node
+    var child = node.Children.First();
+    var convertedChildNode = Convert(child);
+    repeatedNode.AddChild(convertedChildNode);
+
+    return result;
+  }
+
+  private static INode<SchemaElement> ConvertPrimitiveLogical(INode<LogicalSchemaElement> node)
+  {
+    var element = node.Value;
+    RepetitionType repetitionType = RepetitionType.REQUIRED;
+    if (element.DremelKind.HasFlag(DremelKind.Optional))
+    {
+      repetitionType = RepetitionType.OPTIONAL;
+    }
+
+    if (element.DremelKind.HasFlag(DremelKind.Repeated))
+    {
+      repetitionType = RepetitionType.REPEATED;
+    }
+
+    // convert the current node
+    SchemaElement schemaElement = new SchemaElement(
+      element.Name,
+      repetitionType,
+      element.PhysicalType,
+      element.LogicalType);
+
+    return new Node<SchemaElement>(schemaElement);
   }
 
   public static INode<LogicalSchemaElement> Convert(INode<SchemaElement> node)
