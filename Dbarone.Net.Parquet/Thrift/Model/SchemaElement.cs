@@ -12,6 +12,11 @@ namespace Dbarone.Net.Parquet.Thrift;
 public class SchemaElement
 {
   /// <summary>
+  /// Creates a new SchemaElement object with default values.
+  /// </summary>
+  public SchemaElement() { }
+
+  /// <summary>
   /// Creates a new SchemaElement object.
   /// </summary>
   /// <param name="name"></param>

@@ -70,7 +70,7 @@ public class Collation : IComparer<TableCell>, IComparer<string>, IEqualityCompa
 
     public int Compare(TableCell left, TableCell right)
     {
-        return left.CompareTo(right, this);
+        return Compare(left.ToString(), right.ToString());
     }
 
     public bool Equals(TableCell x, TableCell y)

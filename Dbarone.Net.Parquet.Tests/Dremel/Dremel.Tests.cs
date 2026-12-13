@@ -9,6 +9,9 @@ public class DremelTests
     {
         // Schema in dremel paper:
         // https://research.google/pubs/pub36632/
+
+        // Note that schema is generated using LogicalSchemaElement not SchemaElement.
+
         var root = new Node<LogicalSchemaElement>(new LogicalSchemaElement("Document", DremelKind.Required))
             .AddChild(
                 new Node<LogicalSchemaElement>(new LogicalSchemaElement("Links", DremelKind.Optional))

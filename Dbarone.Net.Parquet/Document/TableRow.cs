@@ -94,11 +94,18 @@ public class TableRow : IDictionary<string, TableCell>, IComparable<TableRow>, I
     {
         get
         {
-            return this.RawValue.GetOrDefault(key, TableCell.Null);
+            if (this.ContainsKey(key))
+            {
+                return RawValue[key];
+            }
+            else
+            {
+                throw new Exception("Key not found");
+            }
         }
         set
         {
-            this.RawValue[key] = value ?? TableCell.Null;
+            this.RawValue[key] = value;
         }
     }
 
@@ -131,7 +138,7 @@ public class TableRow : IDictionary<string, TableCell>, IComparable<TableRow>, I
     /// </summary>
     /// <param name="key">The new member key.</param>
     /// <param name="value">The new member value.</param>
-    public void Add(string key, TableCell value) => this.RawValue.Add(key, value ?? TableCell.Null);
+    public void Add(string key, TableCell value) => this.RawValue.Add(key, value);
 
     /// <summary>
     /// Removes a member from the document.
